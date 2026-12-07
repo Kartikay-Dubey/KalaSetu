@@ -1,0 +1,77 @@
+.product {
+  transform-origin: center bottom;
+  will-change: transform;
+  box-shadow: 0 0 0 1px transparent;
+}
+
+.product-photo img {
+  transition: transform 700ms cubic-bezier(.2, .75, .25, 1), filter 500ms ease;
+}
+
+.product:hover .product-photo img {
+  transform: scale(1.055);
+  filter: saturate(1.06);
+}
+
+.product .heart {
+  transition: transform 220ms ease, background-color 220ms ease, color 220ms ease;
+}
+
+.product .heart:hover {
+  transform: scale(1.1);
+  background: #fffaf2;
+}
+
+.product .add {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  transition: background-color 220ms ease, box-shadow 220ms ease;
+}
+
+.product .add::after {
+  position: absolute;
+  z-index: -1;
+  inset: -40% auto -40% -45%;
+  width: 34%;
+  content: "";
+  background: linear-gradient(90deg, transparent, #ffffff72, transparent);
+  transform: skewX(-18deg) translateX(-160%);
+}
+
+.product .add:hover::after {
+  transform: skewX(-18deg) translateX(520%);
+  transition: transform 650ms ease;
+}
+
+.cart-flyer {
+  filter: drop-shadow(0 14px 18px #38271942);
+}
+
+.toast.show {
+  box-shadow: 0 12px 32px #251a1230;
+}
+
+.catalog-toolbar select {
+  border: 1px solid transparent;
+  border-radius: 5px;
+  padding: 7px 9px;
+  background: transparent;
+  transition: border-color 180ms ease, background-color 180ms ease;
+}
+
+.catalog-toolbar select:hover,
+.catalog-toolbar select:focus-visible {
+  border-color: var(--line);
+  background: #fff;
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .product-photo img,
+  .product .heart,
+  .product .add,
+  .catalog-toolbar select {
+    transition-duration: .01ms !important;
+  }
+}

@@ -1,0 +1,197 @@
+# KalaSetu — Project Handoff
+
+> Give this file to the next model when switching models. It records the project context, implementation state, setup requirements, and the rule to update this file after every change.
+
+## Product goal and design
+
+KalaSetu is a React marketplace for handmade Indian craft. Preserve the existing warm editorial craft presentation: cream surfaces, terracotta accents, dark brown text, expressive serif headings, product photography, responsive layouts, and restrained Framer Motion animation. The supplied visual references included sign-in, marketplace catalog, admin verification, and checkout. The app now contains buyer, artisan, admin, and informational routes.
+
+## Stack
+
+- React 19, Vite, React Router 7
+- Framer Motion, Lucide React
+- Convex (`convex`) for schema, functions, and catalog queries
+- Clerk (`@clerk/react`) integrated through `ConvexProviderWithClerk` from `convex/react-clerk`
+- `npm run dev` starts Vite; `npm run build` creates the production bundle
+
+## Routes and existing behavior
+
+| Route | Purpose |
+| --- | --- |
+| `/` | Storefront, categories, featured items, newsletter |
+| `/category/:category` | Product catalog and category selection |
+| `/product/:id` | Product details, quantity, maker link, related products |
+| `/makers` | Maker directory |
+| `/maker/:name` | Maker profile and their products |
+| `/login`, `/signup`, `/forgot-password` | Existing frontend demo auth pages |
+| `/favorites`, `/cart`, `/checkout` | Saved products, bag, demo checkout |
+| `/account/orders` | Browser-persisted demo order history |
+| `/admin`, `/admin/verification`, `/admin/artisans`, `/admin/products`, `/admin/orders`, `/admin/reports`, `/admin/settings` | Admin demo pages |
+| `/artisan/dashboard` | Artisan dashboard demo |
+| `/shipping`, `/terms`, `/privacy` | Informational pages |
+
+The animated add-to-bag interaction is preserved: button success state, toast, count animation, and product thumbnail flying to the bag. Bag quantities remain in localStorage. Product snapshots are stored in `kalasetu-cart-products`, so a bag can display products fetched from Convex after navigating away. With no `VITE_CONVEX_URL`, the bundled sample catalog remains the fallback.
+
+## Convex backend files
+
+- `convex/schema.ts`: users, artisanProfiles, categories, products, cartItems, orders, orderItems, with role/status validators and lookup indexes. Artisan profiles include a stable `slug` and optional `photoUrl` for public maker pages.
+- `convex/auth.config.ts`: Clerk JWT issuer domain and Convex application ID.
+- `convex/convex.config.ts`: declares the Clerk issuer environment variable.
+- `convex/seedData.ts`: sample categories, six artisan records, nine products based on the previous UI catalog.
+- `convex/seed.ts`: internal, repeatable upsert mutation. Seed users have `seed:` Clerk IDs and `.invalid` emails. Seed profiles/products are marked approved for catalog demo visibility.
+- `convex/catalog.ts`: public category/product/maker queries. Product queries support category slug, artisan slug, and text search. Single-product query accepts ID or slug. Only approved products and approved maker profiles are returned to the public catalog.
+- `src/convexApi.js`: imports the generated Convex API bindings from `convex/_generated/api`.
+- `src/catalog.js`: maps Convex records into the UI's current product/maker display shape.
+- `src/main.jsx`: conditional Convex query adapters for `/`, `/category/:category`, `/product/:id`, `/makers`, `/maker/:name`; Clerk/Convex providers wrap BrowserRouter only when configured. Other routes remain frontend demos.
+
+## Local backend setup
+
+1. `npm install`
+2. `npx convex dev` to sign in, create/link a deployment, generate `convex/_generated`, and keep schema/functions synced.
+3. Use the existing KalaSetu Clerk development app and enable its Convex integration; do not create a replacement app.
+4. Keep Convex-generated `.env.local` deployment entries and add the Clerk publishable key there. Never overwrite or print the local environment file.
+
+   ```dotenv
+   VITE_CONVEX_URL=https://your-deployment.convex.cloud
+   VITE_CLERK_PUBLISHABLE_KEY=pk_test_...
+   ```
+
+5. Set the exact Clerk JWT issuer URL on the Convex deployment:
+
+   ```bash
+   npx convex env set CLERK_JWT_ISSUER_DOMAIN https://your-instance.clerk.accounts.dev
+   ```
+
+6. Seed sample inventory with `npx convex run seed:seedCatalog` and run `npm run dev` in a separate terminal.
+
+Current dev backend: KalaSetu is linked to Convex development deployment `wonderful-hamster-587`; the demo seed has been run there (4 categories, 6 artisan profiles, 9 approved products). `npx convex dev` originally generated `convex/_generated` and Vite's `.env.local` entries. Local Clerk publishable key should be in `.env.local`; never read or print local environment files. Keep the generated Convex bindings committed and do not ignore that folder. No production deployment has been configured.
+
+## Files to inspect first
+
+- `progress.mmd` — this handoff; update it after every future change.
+- `README.md` — run instructions, environment setup, seed command, and current backend scope.
+- `src/main.jsx` — all existing page components, routes, cart state, and provider setup.
+- `convex/schema.ts`, `convex/catalog.ts`, `convex/seed.ts`, `convex/seedData.ts` — backend data model and catalog operations.
+- `src/catalog.js`, `src/convexApi.js` — frontend mapping and query proxy.
+- `styles.css`, `IMAGE_CREDITS.md`, `package.json` — styles, image notes, dependencies.
+
+## Current boundaries / next steps
+
+- Clerk sign-in/sign-up now use Clerk React components when the publishable key is configured; the account button changes to Clerk's UserButton after sign-in.
+- The shopping bag and favorites remain browser-local. Checkout creates authenticated Convex orders; buyer order history and the simulated tracking timeline read/write Convex.
+- Admin and artisan management remain frontend demos. Payment confirmation and delivery milestones are simulations only.
+- Product demo claims (prices, ratings, stock, seller links, approval state) are seeded sample content, not verified marketplace data.
+- `.env.local` needs the public Clerk publishable key. Convex deployment needs the Clerk issuer URL in `CLERK_JWT_ISSUER_DOMAIN`; the issuer value is a URL, never the `pk_test_...` key.
+- For local development, run `npx convex dev` and `npm run dev`. The current synced target is development `wonderful-hamster-587`; no production deployment was changed.
+- Keep Vite React Router routes, responsive layout, and cart animation intact when wiring future services.
+
+## Change log
+
+### 2026-12-07 — Phase 1 Convex setup, schema, seed, catalog
+
+- Installed `convex`, `@clerk/react`, and TypeScript.
+- Added Convex schema tables and indexes; added Clerk JWT auth configuration.
+- Added idempotent sample catalog seed for four categories, six makers, and nine products.
+- Added public catalog, product, and maker queries with category/maker/search filtering and approved-status visibility.
+- Connected storefront, category, product, makers, and maker profile routes to Convex when `VITE_CONVEX_URL` is set; local sample fallback remains active without configuration.
+- Preserved localStorage cart and add-to-bag animations, adding product snapshots so Convex products remain visible in the bag.
+- Added loading states and a catalog connection error boundary; maker search handles both stable slugs and existing name-based links.
+- Clerk auth config reads the required issuer from Convex's typed generated environment helper.
+- Added `.env.example`, `.gitignore`, and Convex/Clerk instructions to README.
+- Final `npm run build` succeeded. Convex codegen/typecheck was attempted but requires a linked deployment (`CONVEX_DEPLOYMENT` unset); no credentials/deployment were provisioned.
+- Build currently reports a >500 kB JavaScript chunk warning due to including Clerk/Convex in the single app bundle.
+
+### 2026-12-07 — Setup guidance
+
+- Matched `convex/auth.config.ts` to Convex's current Clerk setup, using the typed `env.CLERK_JWT_ISSUER_DOMAIN` value generated after the project is linked.
+
+### 2026-12-07 — Empty catalog and storefront motion
+
+- Root cause of the empty live catalog: the KalaSetu development deployment had no catalog rows. Ran the idempotent seed against `wonderful-hamster-587`; it inserted/upserted 4 categories, 6 artisan demo records, and 9 approved products.
+- Improved product-card entrance and hover motion, added an image zoom and add-button sheen/pulse, and kept the existing thumbnail flight, count bounce, button success state, and toast.
+- Catalog sort selector now actively sorts by price ascending/descending and rating.
+- Public query verification returned the seeded approved product documents with joined category and artisan profile data.
+- `npx convex codegen --typecheck enable` completed successfully after the deployment was linked.
+- Final `npm run build` succeeds after the changes; bundle-size warning remains. Refresh the Vite page to see the seeded Convex products.
+
+## Working rules
+
+1. Read this file and `README.md` before changes, then inspect the relevant implementation.
+2. Keep the app in React and preserve React Router, the warm KalaSetu look, responsive behavior, and motion.
+3. After every code or content change, update `progress.mmd` with architecture, setup, current limitations, and a dated log entry in the same work session.
+4. Update `IMAGE_CREDITS.md` if image sources change.
+5. Do not claim real authentication, payment processing, fulfillment, verified artisans, or a deployed database unless those systems are actually configured.
+
+
+## Current implementation update - Clerk, checkout, and tracking (2026-12-07)
+
+- Replaced the handmade demo sign-in and sign-up forms with Clerk React SignIn and SignUp components, preserving the split-screen KalaSetu auth layout and terracotta appearance. If the Clerk public key is missing, the page now explains the required setting instead of pretending to authenticate.
+- Added authenticated profile sync to the Convex users table after sign-in; the Clerk subject is taken from the verified Convex identity.
+- Protected add-to-bag for signed-out users. The clicked product, quantity, and original route are saved in sessionStorage; after Clerk redirects through /auth/complete, the pending item is added and the buyer returns to the page they came from.
+- Added an authenticated checkout guard and a multi-step demo checkout. It does not collect payment details or contact a payment provider. Successful confirmation uses a Framer Motion checkmark/confetti animation and clearly states that no money was charged.
+- Added optional tracking reference, estimated demo delivery, and event history fields to orders. Added authenticated convex/orders.ts functions for order creation, owner-scoped order history/details, and advancing simulated shipment statuses. Order creation snapshots item names/prices, checks approved products and stock, and decreases stock transactionally.
+- Added /checkout/success, /account/orders, and /account/orders/:orderNumber flows with a status timeline and a button for simulating the next update. The UI labels tracking and delivery estimates as demonstrations, not real carrier data.
+- Replaced the generic maker headshot with an Unsplash photograph showing an Indian potter shaping clay; recorded its source in IMAGE_CREDITS.md. The photographed person is not represented as the named sample artisan.
+- Added route-level Convex catalog error boundaries: if a live catalog query fails, the corresponding local sample catalog page still renders with a retry notice. The app-level boundary now logs and exposes the caught exception in development, instead of hiding the cause behind generic copy.
+- Local Vite production build and npx tsc --noEmit -p convex/tsconfig.json succeeded. A standalone codegen request returned fetch failed in the restricted shell, but npx convex dev --once compiled and synced the schema/functions to development wonderful-hamster-587 successfully.
+- Reran the idempotent seed:seedCatalog mutation on that same dev target: 4 categories, 6 artisans, and 9 products. This updated the Ramesh profile photo. Synced the profile sync function there as well. No production deployment was run. The previous chunk-size warning remains.
+- Fixed the blank catalog/error-boundary screen reported in the browser. The exact runtime exception was `InfoPage is not defined`: `/shipping`, `/terms`, and `/privacy` still routed to `InfoPage`, but its component had been removed during the checkout/tracking page changes. Restored `InfoPage` and `NotFound` so those routes and unknown routes render again.
+- Verification: `npm run build` succeeds after the fix. Vite still reports the existing 597.29 kB main JavaScript chunk warning; this is a bundle-size optimization item and does not block the build.
+- Refined the Clerk sign-in/sign-up panel alignment: consistent 460px maximum content width, shared left alignment for the brand/heading/intro/form, and full-width Clerk controls, including on smaller screens.
+- Hid Clerk's development-mode warning on the prebuilt auth components using its documented appearance option. This changes the preview appearance only; it does not turn the development instance into a production instance.
+- Verification: `npm run build` succeeds. Vite reports a 667.27 kB main JavaScript chunk warning, which remains non-blocking.
+- Updated the Clerk sign-in/sign-up appearance so Google sign-in is placed after the credential form and the input fields have additional internal spacing from their borders.
+- Normalized the rendered brand wordmark and brand references in UI eyebrow copy to `KalaSetu` instead of all caps. Kept technical identifiers, routes, and configuration keys intact.
+- Verification: `npm run build` succeeds; no `KALASETU` text remains in the app UI source, HTML, or stylesheet. Existing non-blocking main bundle size warning remains.
+
+## Current implementation update - Maker carousel, expanded catalog, and admin sales overview (2026-12-07)
+
+- Expanded the bundled local catalog and Convex seed source from 9 to 13 products, adding handmade terracotta diyas, a ceramic serving bowl set, an indigo block-print runner, and an engraved brass bell.
+- Expanded the local sample makers to match the six maker profiles in the Convex seed. The landing page's static Ramesh feature is now an automatically rotating maker spotlight with transitions and previous/next controls. It cycles through each sample maker and labels the portraits as representative craft photos.
+- Replaced generic or mismatched maker imagery with real photos showing relevant Indian craft work; updated `IMAGE_CREDITS.md`. Images illustrate the maker's craft and are not verified depictions of the named demo profiles.
+- Added `convex/admin.ts` protected aggregate query. It returns dashboard metrics only to a signed-in user whose linked `users` row has role `ADMIN`; it does not return customer PII. Added a created-at order index and replaced the admin overview/reports' hard-coded sales placeholders with live aggregate counts, monthly demo order totals, recent demo orders, and catalog health. The UI labels demo order amounts as simulated, not actual revenue.
+- Added README instructions for granting the current user's own linked Convex profile the `ADMIN` role through Convex Dashboard → Data → `users`. Artisan/product/order management screens remain demo UI.
+- Verification: `npm run build` succeeds and `npx tsc --noEmit -p convex/tsconfig.json` succeeds. Vite still warns that the main JavaScript chunk exceeds 500 kB; the build completes successfully.
+- Deployment status: Convex sync to the existing development deployment `wonderful-hamster-587` was attempted with `npx convex dev --once` and failed with `fetch failed` / internet authorization error. No production deployment was touched. The new index, admin query, updated artisan photo URLs, and 13-product seed source are present in the local working tree but are **not yet synced or seeded** in the remote dev database. Retry `npx convex dev` when network access is available, then run `npx convex run seed:seedCatalog` against development.
+
+## Runtime repair - Admin routes (2026-12-07)
+
+- Fixed the blank app caused by `AdminSettings is not defined`, which was evaluated while creating the route tree and brought down the whole app even when the user was on `/`.
+- Restored the admin sidebar navigation list (`adminNav`), which was also missing and would have crashed the admin shell after the first issue was fixed.
+- Added an admin Settings page with notification preferences saved locally in browser storage and visible Clerk/Convex configuration status. These are dashboard preferences only; they do not change backend/service configuration.
+- Changed the app-level error boundary copy so a general React render error is not misreported as a Convex catalog connection failure. It continues to expose the exception under Technical details in development.
+- Verification: `npm run build` succeeds. Attempted browser verification, but the computer-use helper failed to start because its Windows helper path was unavailable in this session; no UI interaction was performed. The bundle-size warning remains non-blocking.
+
+## Maker photo and image-frame update (2026-12-07)
+
+- Changed all six maker profile photos in the local React catalog and Convex seed source to documentary/editorial photos of Indian pottery artisans at work. The portraits remain representative references and do not claim to depict the fictional sample-profile names.
+- Updated maker-photo alt text and visible disclosures to describe Indian potter photos and distinguish them from the sample profile identity.
+- Normalized image frames across maker presentation contexts: the landing spotlight uses a fixed 315px desktop frame and fixed mobile image height; maker-directory cards have consistent 260×220px desktop images and fixed 220px mobile images; maker profile images use a consistent 430px desktop / 330px mobile height with `object-fit: cover`.
+- Updated `IMAGE_CREDITS.md` with sources for each new Indian pottery photograph.
+- Convex seed mutation upserts existing maker profile rows by slug, so run `npx convex dev` and then `npx convex run seed:seedCatalog` to sync these photo URLs into the remote dev deployment. Remote maker photos will remain old until that seed runs.
+
+## User-provided maker portraits (2026-12-07)
+
+- Added the supplied Sushila Sahu, Mohan Prajapat, and Meera Devi portraits under `public/images/makers/`, converted to JPEG (about 0.4–0.7 MB each), and wired them into both the local React maker list and the idempotent Convex seed profile URLs.
+- Updated the shared image resolver so root-relative `/images/...` assets display correctly in the storefront, maker directory, and maker pages. Existing fixed-height maker frames use `object-fit: cover` and centered positioning to fit the wide source portraits.
+- Updated photo disclosures, README, and `IMAGE_CREDITS.md`. The Abdul Rahman portrait described by the user is not available as a separate local attachment; his previous Nandpur potter image remains until that asset is supplied.
+- Remote Convex profile rows need the idempotent `seed:seedCatalog` mutation after the updated functions sync, or they will continue returning the previous photo URLs.
+- Verification: `npm run build` and `npx tsc --noEmit -p convex/tsconfig.json` succeed. Attempted `npx convex dev --once` against the existing dev deployment, but CLI authorization failed with `TypeError: fetch failed`; the remote database was not updated and the seed was not run. Once network access/auth works, run `npx convex dev` and then `npx convex run seed:seedCatalog`.
+- The Abdul portrait file was not present among the local attachments; his previous image remains in the UI/seed until the user provides that file. No production deployment was touched.
+
+## Maker portraits surviving Convex refreshes and Vercel builds (2026-12-07)
+
+- Root cause of supplied maker portraits reverting after refresh: remote maker queries mapped `photoUrl` directly from existing Convex documents. Updating local fallback data and seed source did not change those already-seeded documents until a Convex seed mutation was run.
+- Updated `src/catalog.js` to prefer the checked-in Vite public assets for Sushila Sahu, Mohan Prajapat, and Meera Devi in both maker queries and product maker-photo fields. The override applies on homepage spotlight, makers directory, maker profile, and any product view using the maker photo; it is independent of Convex seed state.
+- These images use `/images/makers/*.jpg` paths, so Vite and Vercel serve the same static assets after refresh. Existing shared fixed-size frames use `object-fit: cover` with centered positioning.
+- Updated the homepage maker spotlight disclosure to identify the currently displayed profile rather than incorrectly calling every portrait a pottery artisan.
+- README now documents why the UI override exists and that the Abdul file is still missing locally. The latest inline Abdul image was visible in chat but was not exposed as a filesystem asset, and the Downloads folder contained no Abdul image to copy. His old image therefore remains until the exact image is available as a local file.
+- No Convex remote mutation or production deploy was made. Since these UI overrides take priority, the three supplied portraits will display on Vercel without reseeding; Convex can be reseeded later to keep stored photo URLs aligned.
+
+## Git upload safety and ignore rules (2026-12-07)
+
+- Replaced the minimal root `.gitignore` with exclusions for local environment files, credentials/private key file formats, `.vercel`, `.convex`, `.clerk` local state, dependency/build/cache output, logs, and local agent skill caches.
+- Kept `.env.example` as the only environment-file exception for placeholder configuration. Kept required source, lockfile, `convex/_generated`, and public maker images eligible for upload.
+- Added repository-safety notes to README: keep real deploy/auth/payment secrets in provider dashboards, and never expose them with a `VITE_` variable.
+- Scanned app source/config for common Clerk secret keys, Convex deploy key assignments, private key blocks, and GitHub token patterns; none were found. Checked the example env file for known secret formats without reading `.env.local`.
+- `.env.local` exists and is covered by the ignore rules. The workspace is not a Git repository yet, so there are no staged, tracked, or committed files to audit; the ignore behavior could not be confirmed with `git check-ignore` until Git is initialized.
