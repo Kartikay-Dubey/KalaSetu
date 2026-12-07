@@ -194,4 +194,10 @@ Current dev backend: KalaSetu is linked to Convex development deployment `wonder
 - Kept `.env.example` as the only environment-file exception for placeholder configuration. Kept required source, lockfile, `convex/_generated`, and public maker images eligible for upload.
 - Added repository-safety notes to README: keep real deploy/auth/payment secrets in provider dashboards, and never expose them with a `VITE_` variable.
 - Scanned app source/config for common Clerk secret keys, Convex deploy key assignments, private key blocks, and GitHub token patterns; none were found. Checked the example env file for known secret formats without reading `.env.local`.
-- `.env.local` exists and is covered by the ignore rules. The workspace is not a Git repository yet, so there are no staged, tracked, or committed files to audit; the ignore behavior could not be confirmed with `git check-ignore` until Git is initialized.
+- `.env.local` exists and is covered by the ignore rules. After the user initialized Git, `git check-ignore` confirmed local environment/deployment state exclusions, the working tree was clean before the Vercel routing change, and no local env files were tracked. The first commit tracks `.env.example` only among env filenames.
+
+## Vercel SPA routing preparation (2026-12-07)
+
+- Added root `vercel.json` with Vercel's documented SPA rewrite to `/index.html`, so refreshing React Router routes such as `/makers`, `/login`, and `/account/orders` resolves through the client router instead of a Vercel 404.
+- Confirmed the GitHub repo is now initialized, clean, and tracking `origin/main`; `.env.local` is ignored and not tracked. Source/config scan found no known credential patterns. `.env.local` was not opened.
+- Vercel deployment itself is not yet configured: no `.vercel` project link or installed CLI exists. Network installation of the Vercel CLI stalled, and the Windows computer-use helper failed to start twice. No Vercel or Convex production changes were made.
