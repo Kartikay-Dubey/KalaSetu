@@ -201,3 +201,9 @@ Current dev backend: KalaSetu is linked to Convex development deployment `wonder
 - Added root `vercel.json` with Vercel's documented SPA rewrite to `/index.html`, so refreshing React Router routes such as `/makers`, `/login`, and `/account/orders` resolves through the client router instead of a Vercel 404.
 - Confirmed the GitHub repo is now initialized, clean, and tracking `origin/main`; `.env.local` is ignored and not tracked. Source/config scan found no known credential patterns. `.env.local` was not opened.
 - Vercel deployment itself is not yet configured: no `.vercel` project link or installed CLI exists. Network installation of the Vercel CLI stalled, and the Windows computer-use helper failed to start twice. No Vercel or Convex production changes were made.
+
+## Vercel project connected; initial deployment trigger (2026-12-07)
+
+- User created Vercel project `kalasetu-marketplace` connected to `Kartikay-Dubey/KalaSetu` on `main`. Vercel overview showed no production deployment; the Deployments page was filtered to Environment `Production` and Status `Error`, so an empty view may hide other states.
+- Added Vercel settings and environment setup notes to README. Push to `main` to trigger a fresh automatic frontend build. No Vercel Marketplace Convex add-on was selected; use existing Convex project separately.
+- First frontend build may use bundled demo catalog with no env variables. Production Clerk and Convex settings remain pending; payment/tracking remain demos.

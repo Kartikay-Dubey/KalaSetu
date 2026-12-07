@@ -74,3 +74,11 @@ The seed inventory mirrors the sample products and makers in `src/main.jsx`. Pro
 - /account/orders lists the buyer's Convex orders. /account/orders/:orderNumber shows the tracking timeline. The Simulate next tracking update button advances the demo status; no carrier or shipment is contacted.
 - convex/orders.ts contains order creation, owner-scoped order reads, and demo tracking updates. convex/schema.ts stores optional tracking references, estimated demo delivery, and event history.
 - To sync the new schema/functions to the dev deployment, run npx convex dev from the project root. The existing dev target is wonderful-hamster-587 (development only). Do not run a production deploy for local development.
+
+## Vercel deployment
+
+- The project is a Vite SPA. Vercel build settings: framework `Vite`, build command `npm run build`, output directory `dist`, install command `npm install`. `vercel.json` rewrites client-side routes to `index.html` for direct links and refreshes.
+- The GitHub repository is `Kartikay-Dubey/KalaSetu`, production branch `main`. Pushing to `main` triggers a Vercel production build when the repository is connected.
+- The first frontend deployment can build without environment variables using the bundled demo catalog. Authentication and live Convex data require production setup first.
+- For the connected existing Convex project, deploy its functions to the Convex production deployment separately. Set the Clerk production Frontend API URL as `CLERK_JWT_ISSUER_DOMAIN` on that Convex deployment, then add `VITE_CONVEX_URL` (production Convex URL) and `VITE_CLERK_PUBLISHABLE_KEY` (production Clerk publishable key) to Vercel's Production environment and redeploy.
+- Do not add a Vercel Marketplace Convex integration for this existing project unless intentionally creating/linking a separate resource. Keep Convex deploy keys and Clerk secret keys out of Vite variables and Git.
