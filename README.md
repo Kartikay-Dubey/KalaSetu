@@ -79,6 +79,7 @@ The seed inventory mirrors the sample products and makers in `src/main.jsx`. Pro
 
 - The project is a Vite SPA. Vercel build settings: framework `Vite`, build command `npm run build`, output directory `dist`, install command `npm install`. `vercel.json` rewrites client-side routes to `index.html` for direct links and refreshes.
 - The GitHub repository is `Kartikay-Dubey/KalaSetu`, production branch `main`. Pushing to `main` triggers a Vercel production build when the repository is connected.
+- Initial Vercel production deployment is live at `https://kalasetu-marketplace-nine.vercel.app` (project `kalasetu-marketplace`). This first deployment is frontend-only until production environment variables and the Convex production backend are configured.
 - The first frontend deployment can build without environment variables using the bundled demo catalog. Authentication and live Convex data require production setup first.
 - For the connected existing Convex project, deploy its functions to the Convex production deployment separately. Set the Clerk production Frontend API URL as `CLERK_JWT_ISSUER_DOMAIN` on that Convex deployment, then add `VITE_CONVEX_URL` (production Convex URL) and `VITE_CLERK_PUBLISHABLE_KEY` (production Clerk publishable key) to Vercel's Production environment and redeploy.
 - Do not add a Vercel Marketplace Convex integration for this existing project unless intentionally creating/linking a separate resource. Keep Convex deploy keys and Clerk secret keys out of Vite variables and Git.
